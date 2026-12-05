@@ -8,7 +8,7 @@ def main():
 
     #try
     state0 = inital_state(theta1_deg = 120,
-                          omega = 1,
+                          omega1 = 1,
                           theta2_deg = -10, 
                           omega2 = 0.0)
 
