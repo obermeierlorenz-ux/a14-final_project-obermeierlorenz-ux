@@ -53,3 +53,21 @@ def derivatives(state):
         [omega1, alpha1, omega2, alpha2],
         dtype=float
     )
+
+def total_energy(state):
+
+    theta1, omega1, theta2, omega2 = state
+
+    #relative angle between the pendulums
+    delta = theta1 - theta2
+
+    kinetic = (0.5 * (m1 + m2) * l1**2 * omega1**2
+               + 0.5 * m2 * l2**2 * omega2**2
+               + m2 * l1 * l2 ** omega1 * omega2 * np.cos(delta))
+
+    potential = (-(m1+m2) * g * l1 * np.cos(theta1)
+                 -m2 * g * l2 * np.cos(theta2))
+
+    return kinetic + potential
+
+

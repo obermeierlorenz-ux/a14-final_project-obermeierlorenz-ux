@@ -21,3 +21,22 @@ def rk4_step(derivatives, state, dt):
                                +k4)
 
 
+def euler_cromer_step(derivatives, state, dt):
+
+    theta1, omega1, theta2, omega2 = state
+
+    #current angular accelerations
+    rates = derivatives(state)
+    alpha1 = rates[1]
+    alpha2 = rates[3]
+
+    #update angular velocities first 
+    omega1_new = omega1 + alpha1 * dt
+    omega2_new = omega2 + alpha2 * dt
+
+    #updating the angles with the new velocities
+    theta1_new = theta1 + omega1_new * dt
+    theta2_new = theta2 + omega2_new * dt
+
+    return np.array([theta1_new, omega1_new,
+                    theta2_new,omega2_new])
