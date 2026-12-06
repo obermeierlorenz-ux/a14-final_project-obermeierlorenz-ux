@@ -63,7 +63,7 @@ def total_energy(state):
 
     kinetic = (0.5 * (m1 + m2) * l1**2 * omega1**2
                + 0.5 * m2 * l2**2 * omega2**2
-               + m2 * l1 * l2 ** omega1 * omega2 * np.cos(delta))
+               + m2 * l1 * l2 * omega1 * omega2 * np.cos(delta))
 
     potential = (-(m1+m2) * g * l1 * np.cos(theta1)
                  -m2 * g * l2 * np.cos(theta2))
