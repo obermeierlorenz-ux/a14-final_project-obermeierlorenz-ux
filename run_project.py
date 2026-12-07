@@ -2,8 +2,138 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from model import inital_state, total_energy
-from analysis import simulate
+from analysis import simulate, angular_separation
 from integrators import euler_cromer_step
+
+
+def maximum_relative_energy_error(states):
+
+    energy = np.array([
+        total_energy(state)
+        for state in states
+    ])
+
+    relative_change = (
+        energy - energy[0]
+    ) / abs(energy[0])
+
+    return np.max(np.abs(relative_change))
+
+
+def timestep_study(state0):
+
+    dt_values = [0.0025, 0.005, 0.01, 0.02, 0.04]
+    t_max = 30.0
+
+    rk4_errors = []
+    euler_cromer_errors = []
+
+    print()
+    print('Timestep study')
+    print('dt | RK4 maximum relative error | Euler-Cromer maximum relative error')
+    print('-' * 72)
+
+    for dt in dt_values:
+
+        # RK4 is the default method
+        _, states_rk4 = simulate(state0, dt, t_max)
+
+        _, states_ec = simulate(
+            state0,
+            dt,
+            t_max,
+            step_function=euler_cromer_step
+        )
+
+        rk4_error = maximum_relative_energy_error(states_rk4)
+        ec_error = maximum_relative_energy_error(states_ec)
+
+        rk4_errors.append(rk4_error)
+        euler_cromer_errors.append(ec_error)
+
+        print(
+            f'{dt:6.4f} | '
+            f'{rk4_error:26.3e} | '
+            f'{ec_error:35.3e}'
+        )
+
+
+    # Compare the maximum errors on logarithmic axes
+    plt.figure(figsize=(8, 5))
+
+    plt.loglog(dt_values, rk4_errors, 'o-', label='RK4')
+    plt.loglog(
+        dt_values,
+        euler_cromer_errors,
+        'o-',
+        label='Euler-Cromer'
+    )
+
+    plt.xlabel('Timestep dt')
+    plt.ylabel('Maximum relative energy error')
+    plt.title('Timestep Study: Energy Conservation')
+    plt.grid()
+    plt.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+
+
+def sensitivity_study(state0):
+
+    dt = 0.005
+    t_max = 50.0
+
+    # Copy the original state and change theta1 by 0.01 degrees
+    perturbed_state0 = state0.copy()
+    perturbed_state0[0] += np.deg2rad(0.01)
+
+    # Simulate both nearly identical initial conditions with RK4
+    times, states_reference = simulate(state0, dt, t_max)
+    _, states_perturbed = simulate(perturbed_state0, dt, t_max)
+
+    separation = angular_separation(
+        states_reference,
+        states_perturbed
+    )
+
+    # Compare theta1 for both runs
+    plt.figure(figsize=(9, 5))
+
+    plt.plot(
+        times,
+        np.rad2deg(states_reference[:, 0]),
+        label='Reference run'
+    )
+
+    plt.plot(
+        times,
+        np.rad2deg(states_perturbed[:, 0]),
+        label=r'$\theta_1 + 0.01^\circ$'
+    )
+
+    plt.xlabel('Time')
+    plt.ylabel(r'$\theta_1$ (degrees)')
+    plt.title('Sensitivity to Initial Conditions')
+    plt.grid()
+    plt.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+    # Show the separation on a logarithmic scale
+    plt.figure(figsize=(9, 5))
+
+    plt.semilogy(times, separation)
+
+    plt.xlabel('Time')
+    plt.ylabel('Angular separation (radians)')
+    plt.title('Divergence of Nearly Identical Trajectories')
+    plt.grid()
+
+    plt.tight_layout()
+    plt.show()
 
 def main():
 
@@ -97,29 +227,36 @@ def main():
     plt.show()
 
 
-    #plot for absolut energy changes
-    plt.figure(figsize=(9, 5))
+    # #plot for absolut energy changes
+    # plt.figure(figsize=(9, 5))
 
-    plt.plot(
-        times,
-        energy - energy[0],
-        label='RK4'
-    )
+    # plt.plot(
+    #     times,
+    #     energy - energy[0],
+    #     label='RK4'
+    # )
 
-    plt.plot(
-        times_ec,
-        energy_ec - energy_ec[0],
-        label='Euler-Cromer'
-    )
+    # plt.plot(
+    #     times_ec,
+    #     energy_ec - energy_ec[0],
+    #     label='Euler-Cromer'
+    # )
 
-    plt.xlabel('Time')
-    plt.ylabel('Energy change')
-    plt.title('Energy Change: RK4 vs Euler-Cromer')
-    plt.grid()
-    plt.legend()
+    # plt.xlabel('Time')
+    # plt.ylabel('Energy change')
+    # plt.title('Energy Change: RK4 vs Euler-Cromer')
+    # plt.grid()
+    # plt.legend()
 
-    plt.tight_layout()
-    plt.show()
+    # plt.tight_layout()
+    # plt.show()
 
+    #timestep study
+    timestep_study(state0)
+
+    #different dt too show the chaos
+    sensitivity_study(state0)
+    
 if __name__ == '__main__':
     main()
+    

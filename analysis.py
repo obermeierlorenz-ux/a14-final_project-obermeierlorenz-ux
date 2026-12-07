@@ -36,3 +36,21 @@ def simulate(state0, dt, t_max, step_function=rk4_step):
                                            dt)
 
     return times, states 
+
+
+#chaos 
+def angular_separation(states_a, states_b):
+
+    # Smallest angular differences within [-pi, pi]
+    delta_theta1 = np.arctan2(
+        np.sin(states_a[:, 0] - states_b[:, 0]),
+        np.cos(states_a[:, 0] - states_b[:, 0])
+    )
+
+    delta_theta2 = np.arctan2(
+        np.sin(states_a[:, 2] - states_b[:, 2]),
+        np.cos(states_a[:, 2] - states_b[:, 2])
+    )
+
+    # Combined separation of both angular positions
+    return np.hypot(delta_theta1, delta_theta2)
