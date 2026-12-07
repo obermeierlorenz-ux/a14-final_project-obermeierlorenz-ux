@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from model import inital_state, total_energy
-from analysis import simulate, angular_separation
+from analysis import simulate, angular_separation, divergence_time
 from integrators import euler_cromer_step
 
 
@@ -98,6 +98,28 @@ def sensitivity_study(state0):
         states_perturbed
     )
 
+    # when does the system divergence 
+    threshold = 0.1
+
+    t_divergence = divergence_time(
+        times,
+        separation,
+        threshold
+    )
+    
+    print()
+    if t_divergence is None:
+        print(
+            f'The separation did not reach {threshold} rad '
+            f'before t = {t_max}.'
+        )
+    else:
+        print(
+            f'Divergence time for separation {threshold} rad: '
+            f'{t_divergence:.3f}'
+    )
+
+        
     # Compare theta1 for both runs
     plt.figure(figsize=(9, 5))
 

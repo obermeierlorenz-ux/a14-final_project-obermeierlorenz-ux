@@ -54,3 +54,15 @@ def angular_separation(states_a, states_b):
 
     # Combined separation of both angular positions
     return np.hypot(delta_theta1, delta_theta2)
+
+def divergence_time(times, separation , threshold=0.1):
+
+    #find all times where the separation reaches the threshold
+    indices = np.where(separation >= threshold)[0]
+
+    #checks if the trajecotries did not separate enough during the simulation
+    if len(indices) == 0:
+          return None
+ 
+    return times[indices[0]]
+     
