@@ -157,6 +157,61 @@ def sensitivity_study(state0):
     plt.tight_layout()
     plt.show()
 
+
+def perturbation_study(state0):
+    dt = 0.005
+    t_max = 50.0 
+    threshold = 0.1
+
+    perturbations_deg = [0.1, 0.01, 0.001]
+
+    #The unperturbed reference trajectory is teh same for all comparisons
+    times, states_reference = simulate(state0, dt, t_max)
+
+    print()
+    print('Initial-condition perturbation study')
+    print('Initial change in theta1 | divergence time')
+    print('-' * 48)
+
+    #plot
+    plt.figure(figsize=(9, 5))
+
+    for change_deg in perturbations_deg:
+
+            perturbed_state0 = state0.copy()
+            perturbed_state0[0] += np.deg2rad(change_deg)
+
+            _, states_perturbed = simulate(perturbed_state0, 
+                                           dt, 
+                                           t_max)
+
+            separation = angular_separation(states_reference,
+                                            states_perturbed)
+
+            t_divergence = divergence_time(times, 
+                                           separation,
+                                           threshold)
+
+            if t_divergence is None:
+                print (f'{change_deg: 22.3f} deg | not reached')
+            else:
+                print(f'{change_deg:22.3f} deg | {t_divergence:.3f}')
+
+            plt.semilogy(
+                times,
+                separation,
+                label=rf'$\Delta \theta_1 = {change_deg}^\circ$'
+            )
+
+    plt.xlabel('Time')
+    plt.ylabel('Angular separation (radians)')
+    plt.title('Effect of the Initial Perturbation')
+    plt.grid()
+    plt.legend()
+
+    plt.tight_layout()
+    plt.show()
+
 def main():
 
     #try
@@ -278,7 +333,10 @@ def main():
 
     #different dt too show the chaos
     sensitivity_study(state0)
-    
+
+    #changing the initial conditions a littel bit to see how much it influence the divergence
+    perturbation_study(state0)
+
 if __name__ == '__main__':
     main()
     
