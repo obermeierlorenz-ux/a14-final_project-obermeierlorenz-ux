@@ -308,6 +308,45 @@ def poincare_study(state0):
     plt.show()
 
 
+def compare_poincare_sections(regular_state0, chaotic_state0):
+
+    dt = 0.005
+    t_max = 500.0
+
+    cases = [
+        ('Regular motion', regular_state0),
+        ('Chaotic motion', chaotic_state0)
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+
+    for ax, (name, state0) in zip(axes, cases):
+
+        _, states = simulate(state0, dt, t_max)
+
+        theta1_section, omega1_section = poincare_points(
+            states
+        )
+
+        ax.scatter(
+            theta1_section,
+            omega1_section,
+            s=12
+        )
+
+        ax.set_xlabel(r'$\theta_1$ (radians)')
+        ax.set_ylabel(r'$\omega_1$')
+        ax.set_title(name)
+        ax.grid()
+
+    fig.suptitle(
+        r'Poincaré Sections: $\theta_2 = 0$, $\omega_2 > 0$'
+    )
+
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
 
     #try
@@ -412,7 +451,19 @@ def main():
     divergence_timestep_study(state0)
 
     #poiincare 
-    poincare_study(state0)
+    #poincare_study(state0)
+
+    #comparison of poincare diagramms 
+    regular_state0 = inital_state(
+                        theta1_deg=10.0,
+                        omega1=0.0,
+                        theta2_deg=5.0,
+                        omega2=0.0
+                        )
+
+    compare_poincare_sections(
+    regular_state0,
+    state0)
 
 if __name__ == '__main__':
     main()
