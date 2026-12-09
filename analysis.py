@@ -65,4 +65,34 @@ def divergence_time(times, separation , threshold=0.1):
           return None
  
     return times[indices[0]]
-     
+
+
+#Poincare section
+
+def poincare_points(states):
+
+    theta1 = states[:, 0]
+    theta2 = states[:, 2]
+    omega1 = states[:, 1]
+    omega2 = states[:, 3]
+
+    # Map theta2 into the interval [0, 2*pi)
+    theta2_phase = np.mod(theta2, 2 * np.pi)
+
+    # Detect crossings of theta2 = 0 with positive angular velocity
+    crossings = (
+        (theta2_phase[:-1] > theta2_phase[1:])
+        & (omega2[1:] > 0)
+    )
+
+    indices = np.where(crossings)[0] + 1
+
+    # Wrap theta1 into [-pi, pi] for the plot
+    theta1_section = np.arctan2(
+        np.sin(theta1[indices]),
+        np.cos(theta1[indices])
+    )
+
+    omega1_section = omega1[indices]
+
+    return theta1_section, omega1_section

@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from model import inital_state, total_energy
-from analysis import simulate, angular_separation, divergence_time
+from analysis import simulate, angular_separation, divergence_time, poincare_points
 from integrators import euler_cromer_step
 
 
@@ -276,6 +276,38 @@ def divergence_timestep_study(state0):
     plt.tight_layout()
     plt.show()
 
+
+#
+def poincare_study(state0):
+
+    dt = 0.005
+    t_max = 500.0
+
+    # Long RK4 simulation to collect many section crossings
+    _, states = simulate(state0, dt, t_max)
+
+    theta1_section, omega1_section = poincare_points(states)
+
+    print()
+    print('Number of Poincare-section points:', len(theta1_section))
+
+    plt.figure(figsize=(7, 5))
+
+    plt.scatter(
+        theta1_section,
+        omega1_section,
+        s=12
+    )
+
+    plt.xlabel(r'$\theta_1$ (radians)')
+    plt.ylabel(r'$\omega_1$')
+    plt.title(r'Poincaré Section: $\theta_2 = 0$, $\omega_2 > 0$')
+    plt.grid()
+
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
 
     #try
@@ -367,31 +399,6 @@ def main():
     plt.tight_layout()
     plt.show()
 
-
-    # #plot for absolut energy changes
-    # plt.figure(figsize=(9, 5))
-
-    # plt.plot(
-    #     times,
-    #     energy - energy[0],
-    #     label='RK4'
-    # )
-
-    # plt.plot(
-    #     times_ec,
-    #     energy_ec - energy_ec[0],
-    #     label='Euler-Cromer'
-    # )
-
-    # plt.xlabel('Time')
-    # plt.ylabel('Energy change')
-    # plt.title('Energy Change: RK4 vs Euler-Cromer')
-    # plt.grid()
-    # plt.legend()
-
-    # plt.tight_layout()
-    # plt.show()
-
     #timestep study
     timestep_study(state0)
 
@@ -403,6 +410,9 @@ def main():
 
     #proving the the divergence is not just because of dt it is a real physical effect
     divergence_timestep_study(state0)
+
+    #poiincare 
+    poincare_study(state0)
 
 if __name__ == '__main__':
     main()
