@@ -208,7 +208,71 @@ def perturbation_study(state0):
     plt.title('Effect of the Initial Perturbation')
     plt.grid()
     plt.legend()
+    plt.tight_layout()
+    plt.show()
 
+def divergence_timestep_study(state0):
+
+    dt_values = [0.01, 0.005, 0.0025]
+    t_max = 50.0
+
+    perturbation_deg = 0.01
+    threshold = 0.1
+
+    perturbed_state0 = state0.copy()
+    perturbed_state0[0] += np.deg2rad(perturbation_deg)
+
+    print()
+    print('Divergence timestep study')
+    print('dt | divergence time')
+    print('-' * 30)
+
+    plt.figure(figsize=(9, 5))
+
+    for dt in dt_values:
+
+        times, states_reference = simulate(state0, dt, t_max)
+
+        _, states_perturbed = simulate(
+            perturbed_state0,
+            dt,
+            t_max
+        )
+
+        separation = angular_separation(
+            states_reference,
+            states_perturbed
+        )
+
+        t_divergence = divergence_time(
+            times,
+            separation,
+            threshold
+        )
+
+        if t_divergence is None:
+            print(f'{dt:6.4f} | not reached')
+        else:
+            print(f'{dt:6.4f} | {t_divergence:.3f}')
+
+        plt.semilogy(
+            times,
+            separation,
+            label=f'dt = {dt}'
+        )
+
+    plt.axhline(
+        threshold,
+        color='black',
+        linestyle='--',
+        label='Divergence threshold'
+    )
+
+    plt.xlabel('Time')
+    plt.ylabel('Angular separation (radians)')
+    plt.title('Timestep Dependence of Trajectory Divergence')
+    plt.grid()
+    plt.legend()
     plt.tight_layout()
     plt.show()
 
@@ -336,6 +400,9 @@ def main():
 
     #changing the initial conditions a littel bit to see how much it influence the divergence
     perturbation_study(state0)
+
+    #proving the the divergence is not just because of dt it is a real physical effect
+    divergence_timestep_study(state0)
 
 if __name__ == '__main__':
     main()
