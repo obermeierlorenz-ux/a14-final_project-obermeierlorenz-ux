@@ -1,10 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from model import inital_state, total_energy
+from model import inital_state, total_energy, l1, l2
 from analysis import simulate, angular_separation, divergence_time, poincare_points
 from integrators import euler_cromer_step
-
+from matplotlib.animation import FuncAnimation
 
 def maximum_relative_energy_error(states):
 
@@ -404,6 +404,81 @@ def integrator_agreement_study(state0):
     plt.tight_layout()
     plt.show()
 
+#animation of the pendel
+def animate_double_pendulum(times, states):
+
+    theta1 = states[:, 0]
+    theta2 = states[:, 2]
+
+    # Cartesian positions of both masses
+    x1 = l1 * np.sin(theta1)
+    y1 = -l1 * np.cos(theta1)
+
+    x2 = x1 + l2 * np.sin(theta2)
+    y2 = y1 - l2 * np.cos(theta2)
+
+    fig, ax = plt.subplots(figsize=(6, 6))
+
+    limit = l1 + l2 + 0.2
+
+    ax.set_xlim(-limit, limit)
+    ax.set_ylim(-limit, limit)
+    ax.set_aspect('equal')
+    ax.grid()
+    ax.set_xlabel('x')
+    ax.set_ylabel('y')
+    ax.set_title('Double Pendulum Animation')
+
+    # Rods and masses
+    pendulum, = ax.plot(
+        [],
+        [],
+        'o-',
+        linewidth=2,
+        markersize=10
+    )
+
+    time_label = ax.text(
+        0.02,
+        0.95,
+        '',
+        transform=ax.transAxes
+    )
+
+    # Show about 600 frames, independent of the simulation length
+    frame_skip = max(1, len(times) // 600)
+
+    def initialize():
+
+        pendulum.set_data([], [])
+        time_label.set_text('')
+
+        return pendulum, time_label
+
+    def update(frame):
+
+        pendulum.set_data(
+            [0, x1[frame], x2[frame]],
+            [0, y1[frame], y2[frame]]
+        )
+
+        time_label.set_text(f't = {times[frame]:.2f}')
+
+        return pendulum, time_label
+
+    animation = FuncAnimation(
+        fig,
+        update,
+        frames=range(0, len(times), frame_skip),
+        init_func=initialize,
+        interval=20,
+        blit=True
+    )
+
+    plt.show()
+
+    return animation
+
 def main():
 
     #try
@@ -417,6 +492,9 @@ def main():
 
     #Run rk4
     times, states = simulate(state0, dt, t_max)
+
+    #animation
+    animation = animate_double_pendulum(times, states)
 
     #run euler-cormer
     times_ec ,states_ec = simulate(state0, 
