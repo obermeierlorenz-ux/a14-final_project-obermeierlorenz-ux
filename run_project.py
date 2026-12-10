@@ -347,6 +347,63 @@ def compare_poincare_sections(regular_state0, chaotic_state0):
     plt.show()
 
 
+def integrator_agreement_study(state0):
+
+    dt = 0.005
+    t_max = 30.0
+
+    # Same initial condition with both integrators
+    times, states_rk4 = simulate(state0, dt, t_max)
+
+    _, states_ec = simulate(
+        state0,
+        dt,
+        t_max,
+        step_function=euler_cromer_step
+    )
+
+    separation = angular_separation(states_rk4, states_ec)
+
+    plt.figure(figsize=(9, 5))
+
+    # Compare the first angular position at short times
+    plt.plot(
+        times,
+        np.rad2deg(states_rk4[:, 0]),
+        label='RK4'
+    )
+
+    plt.plot(
+        times,
+        np.rad2deg(states_ec[:, 0]),
+        label='Euler-Cromer'
+    )
+
+    plt.xlim(0, 10)
+    plt.xlabel('Time')
+    plt.ylabel(r'$\theta_1$ (degrees)')
+    plt.title('Short-Time Integrator Agreement')
+    plt.grid()
+    plt.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+    plt.figure(figsize=(9, 5))
+
+    plt.semilogy(
+        times,
+        np.maximum(separation, 1e-12)
+    )
+
+    plt.xlabel('Time')
+    plt.ylabel('Angular separation (radians)')
+    plt.title('RK4 versus Euler-Cromer Trajectory Separation')
+    plt.grid()
+
+    plt.tight_layout()
+    plt.show()
+
 def main():
 
     #try
@@ -465,6 +522,8 @@ def main():
     regular_state0,
     state0)
 
+    #comarison ec with RK4
+    integrator_agreement_study(state0)
 if __name__ == '__main__':
     main()
     
